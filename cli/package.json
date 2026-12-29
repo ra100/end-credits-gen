@@ -30,7 +30,7 @@
         "./dist"
       ],
       "clean": "if-file-deleted",
-      "depencencies": [
+      "dependencies": [
         "../svg:build"
       ]
     },

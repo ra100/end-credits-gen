@@ -36,6 +36,22 @@ const render = async (config: Config, output: string, cpuLimit?: number) => {
 const main = async () => {
   const [_node, _script, input, output, cpuLimit] = process.argv
 
+  if (input === '--help' || input === '-h' || (input === 'help' && !output)) {
+    stdout.write(`Usage: npm --workspace=cli start -- <input.yaml> <output> [cpuLimit]
+
+  input.yaml  YAML credits configuration. Paths are relative to the cli directory.
+  output      A .svg file, a .png file, or a directory for credits_00001.png,
+              credits_00002.png, ... (frame speed is set by ppf in the YAML).
+  cpuLimit    Number of workers for frame rendering. Defaults to the CPU count.
+
+PNG output requires Inkscape. Frame rendering also uses dbus-run-session.
+Use --help, -h or help to show this message.
+
+Example: npm --workspace=cli start -- ../example.yaml ./credits.svg
+`)
+    return
+  }
+
   assert(!!input, 'input file needs to be specified')
   assert(!!output, 'output file or folder needs to be specified')
 
@@ -44,22 +60,18 @@ const main = async () => {
   const config = load(yamlFile) as Config
 
   if (output.slice(-4) === '.png') {
-    return png(config, output)
+    await png(config, output)
+  } else if (output.slice(-4) === '.svg') {
+    await svg(config, output)
+  } else {
+    await render(config, output, cpuLimit ? Number(cpuLimit) : undefined)
   }
 
-  if (output.slice(-4) === '.svg') {
-    return svg(config, output)
-  }
-
-  return render(config, output, cpuLimit ? Number(cpuLimit) : undefined)
+  stdout.write('Done\n')
 }
 
-main()
-  .then(() => {
-    stdout.write('Done\n')
-  })
-  // eslint-disable-next-line unicorn/prefer-top-level-await
-  .catch((error) => {
-    stderr.write(`${error instanceof Error ? error.stack ?? error.message : String(error)}\n`)
-    process.exitCode = 1
-  })
+// eslint-disable-next-line unicorn/prefer-top-level-await
+main().catch((error) => {
+  stderr.write(`${error instanceof Error ? (error.stack ?? error.message) : String(error)}\n`)
+  process.exitCode = 1
+})

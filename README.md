@@ -11,6 +11,12 @@ npm install
 
 2. Run
 
+To list the input, output formats and optional worker limit from the project root, run
+
+```bash
+npm --workspace=cli start -- --help
+```
+
 Open `cli` folder: `cd cli`
 
 ```bash
